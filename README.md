@@ -15,6 +15,14 @@
 </p>
 
 <p>
+  <a href="https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe">
+    <img src="https://img.shields.io/badge/Unduh%20untuk%20Windows-v0.1.0%20·%201.9%20MB-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Unduh untuk Windows" />
+  </a>
+  <br />
+  <sub><a href="https://github.com/IrfanMaulana00/pc-manager/releases">Semua rilis</a></sub>
+</p>
+
+<p>
   <a href="README.en.md">English</a> · <b>Bahasa Indonesia</b>
 </p>
 
@@ -163,11 +171,21 @@ penelusuran folder paralel.
 
 ## 🏁 Mulai cepat
 
-### Kebutuhan
+### Pakai langsung
+1. Unduh **[PC-Manager_0.1.0_x64-setup.exe](https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe)** (1.9 MB).
+2. Jalankan installer, lalu buka **PC Manager** dari menu Start.
+
+> [!NOTE]
+> Installer belum ditandatangani, jadi Windows SmartScreen bisa menampilkan *"Windows protected your PC"*.
+> Klik **More info → Run anyway** untuk melanjutkan.
+
+### Build dari source
+
+#### Kebutuhan
 - Windows 10/11 (WebView2 sudah bawaan di Windows 11)
 - [Rust stable](https://rustup.rs), Visual Studio Build Tools (C++), dan Node.js
 
-### Build & jalankan
+#### Build & jalankan
 
 ```powershell
 npm install

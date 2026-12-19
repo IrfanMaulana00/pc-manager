@@ -15,6 +15,14 @@
 </p>
 
 <p>
+  <a href="https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe">
+    <img src="https://img.shields.io/badge/Download%20for%20Windows-v0.1.0%20·%201.9%20MB-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows" />
+  </a>
+  <br />
+  <sub><a href="https://github.com/IrfanMaulana00/pc-manager/releases">All releases</a></sub>
+</p>
+
+<p>
   <b>English</b> · <a href="README.md">Bahasa Indonesia</a>
 </p>
 
@@ -166,11 +174,21 @@ back to a parallel folder walk.
 
 ## 🏁 Quick start
 
-### Requirements
+### Just use it
+1. Download **[PC-Manager_0.1.0_x64-setup.exe](https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe)** (1.9 MB).
+2. Run the installer, then launch **PC Manager** from the Start menu.
+
+> [!NOTE]
+> The installer is not code-signed yet, so Windows SmartScreen may show *"Windows protected your PC"*.
+> Click **More info → Run anyway** to continue.
+
+### Build from source
+
+#### Requirements
 - Windows 10/11 (WebView2 ships with Windows 11)
 - [Rust stable](https://rustup.rs), Visual Studio Build Tools (C++), and Node.js
 
-### Build & run
+#### Build & run
 
 ```powershell
 npm install
