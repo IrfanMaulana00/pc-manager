@@ -11,12 +11,13 @@
   <img src="https://img.shields.io/badge/Rust-2024-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 2024" />
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10 | 11" />
   <img src="https://img.shields.io/badge/installer-1.9%20MB-2EA44F?style=flat-square" alt="Installer 1.9 MB" />
-  <img src="https://img.shields.io/badge/versi-0.1.0-6E56CF?style=flat-square" alt="Versi 0.1.0" />
+  <img src="https://img.shields.io/github/v/release/IrfanMaulana00/pc-manager?style=flat-square&label=versi&color=6E56CF" alt="Versi terbaru" />
+  <img src="https://img.shields.io/github/actions/workflow/status/IrfanMaulana00/pc-manager/ci.yml?branch=main&style=flat-square&label=build" alt="Status build" />
 </p>
 
 <p>
-  <a href="https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe">
-    <img src="https://img.shields.io/badge/Unduh%20untuk%20Windows-v0.1.0%20·%201.9%20MB-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Unduh untuk Windows" />
+  <a href="https://github.com/IrfanMaulana00/pc-manager/releases/latest">
+    <img src="https://img.shields.io/github/v/release/IrfanMaulana00/pc-manager?style=for-the-badge&logo=windows11&logoColor=white&color=0078D4&label=Unduh%20untuk%20Windows" alt="Unduh untuk Windows" />
   </a>
   <br />
   <sub><a href="https://github.com/IrfanMaulana00/pc-manager/releases">Semua rilis</a></sub>
@@ -172,7 +173,7 @@ penelusuran folder paralel.
 ## 🏁 Mulai cepat
 
 ### Pakai langsung
-1. Unduh **[PC-Manager_0.1.0_x64-setup.exe](https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe)** (1.9 MB).
+1. Buka **[rilis terbaru](https://github.com/IrfanMaulana00/pc-manager/releases/latest)** dan unduh `PC-Manager_<versi>_x64-setup.exe` (± 2 MB) di bagian *Assets*.
 2. Jalankan installer, lalu buka **PC Manager** dari menu Start.
 
 > [!NOTE]
@@ -196,6 +197,24 @@ npm run build    # installer → src-tauri\target\release\bundle\nsis\
 > [!TIP]
 > Jalankan PC Manager sebagai **Administrator** (Pengaturan → *Jalankan sebagai Admin*, atau tombol **Mode kilat** di
 > Analisis ruang) untuk mengaktifkan scan MFT, serta men-trim atau mengakhiri layanan sistem dan aplikasi yang berjalan sebagai admin.
+
+### Rilis versi baru
+
+Build dan rilis berjalan otomatis lewat GitHub Actions:
+
+| Workflow | Pemicu | Hasil |
+|---|---|---|
+| [CI](.github/workflows/ci.yml) | Push / PR ke `main` | Test + build installer, diunggah sebagai *artifact* (14 hari) |
+| [Release](.github/workflows/release.yml) | Push tag `v*` | Test + build, lalu publish installer ke [GitHub Releases](https://github.com/IrfanMaulana00/pc-manager/releases) |
+
+```powershell
+npm run bump -- 0.2.0              # ubah versi di package.json, Cargo.toml, Cargo.lock, tauri.conf.json
+git commit -am "Release v0.2.0"
+git tag v0.2.0
+git push origin main v0.2.0        # memicu workflow Release
+```
+
+Workflow menolak tag yang tidak cocok dengan versi aplikasi, jadi selalu jalankan `npm run bump` dulu.
 
 ---
 

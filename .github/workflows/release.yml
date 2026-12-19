@@ -1,0 +1,103 @@
+name: Release
+
+# Push a tag such as v0.2.0 (after `npm run bump -- 0.2.0`) to build the
+# installer and publish it as a GitHub release. Running it manually releases
+# the version currently in src-tauri/tauri.conf.json.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & publish installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check version
+        id: version
+        run: |
+          $conf  = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $pkg   = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $cargo = ([regex]'(?m)^version\s*=\s*"([^"]+)"').Match((Get-Content src-tauri/Cargo.toml -Raw)).Groups[1].Value
+          if ($conf -ne $pkg -or $conf -ne $cargo) {
+            Write-Error "Versions differ: tauri.conf.json=$conf package.json=$pkg Cargo.toml=$cargo. Run: npm run bump -- <version>"
+            exit 1
+          }
+          $tag = "v$conf"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) {
+            Write-Error "Tag $env:GITHUB_REF_NAME does not match app version $conf. Run: npm run bump -- <version>"
+            exit 1
+          }
+          "version=$conf" >> $env:GITHUB_OUTPUT
+          "tag=$tag"      >> $env:GITHUB_OUTPUT
+          "file=PC-Manager_${conf}_x64-setup.exe" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Build installer
+        run: npm run build
+
+      - name: Prepare release files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          FILE: ${{ steps.version.outputs.file }}
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          if (-not $setup) { Write-Error 'Installer not found'; exit 1 }
+          Copy-Item $setup.FullName "dist/$env:FILE"
+          $hash = (Get-FileHash "dist/$env:FILE" -Algorithm SHA256).Hash.ToLower()
+          $size = '{0:0.0}' -f ((Get-Item "dist/$env:FILE").Length / 1MB)
+          (Get-Content .github/release-notes.md -Raw).
+            Replace('{{VERSION}}', $env:VERSION).
+            Replace('{{FILE}}', $env:FILE).
+            Replace('{{SIZE}}', $size).
+            Replace('{{SHA256}}', $hash) | Set-Content dist/notes.md -Encoding utf8
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          FILE: ${{ steps.version.outputs.file }}
+        run: |
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $env:TAG exists; replacing the installer."
+            gh release upload $env:TAG "dist/$env:FILE" --clobber
+          } else {
+            gh release create $env:TAG "dist/$env:FILE" `
+              --title "PC Manager $env:TAG" `
+              --notes-file dist/notes.md `
+              --generate-notes `
+              --target $env:GITHUB_SHA `
+              --latest
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -11,12 +11,13 @@
   <img src="https://img.shields.io/badge/Rust-2024-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 2024" />
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10 | 11" />
   <img src="https://img.shields.io/badge/installer-1.9%20MB-2EA44F?style=flat-square" alt="Installer 1.9 MB" />
-  <img src="https://img.shields.io/badge/version-0.1.0-6E56CF?style=flat-square" alt="Version 0.1.0" />
+  <img src="https://img.shields.io/github/v/release/IrfanMaulana00/pc-manager?style=flat-square&label=version&color=6E56CF" alt="Latest version" />
+  <img src="https://img.shields.io/github/actions/workflow/status/IrfanMaulana00/pc-manager/ci.yml?branch=main&style=flat-square&label=build" alt="Build status" />
 </p>
 
 <p>
-  <a href="https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe">
-    <img src="https://img.shields.io/badge/Download%20for%20Windows-v0.1.0%20·%201.9%20MB-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows" />
+  <a href="https://github.com/IrfanMaulana00/pc-manager/releases/latest">
+    <img src="https://img.shields.io/github/v/release/IrfanMaulana00/pc-manager?style=for-the-badge&logo=windows11&logoColor=white&color=0078D4&label=Download%20for%20Windows" alt="Download for Windows" />
   </a>
   <br />
   <sub><a href="https://github.com/IrfanMaulana00/pc-manager/releases">All releases</a></sub>
@@ -175,7 +176,7 @@ back to a parallel folder walk.
 ## 🏁 Quick start
 
 ### Just use it
-1. Download **[PC-Manager_0.1.0_x64-setup.exe](https://github.com/IrfanMaulana00/pc-manager/releases/latest/download/PC-Manager_0.1.0_x64-setup.exe)** (1.9 MB).
+1. Open the **[latest release](https://github.com/IrfanMaulana00/pc-manager/releases/latest)** and download `PC-Manager_<version>_x64-setup.exe` (~2 MB) from *Assets*.
 2. Run the installer, then launch **PC Manager** from the Start menu.
 
 > [!NOTE]
@@ -200,6 +201,24 @@ npm run build    # installer → src-tauri\target\release\bundle\nsis\
 > Run PC Manager as **Administrator** (Settings → *Run as administrator*, or the **Fast mode**
 > button in the space analyzer) to enable MFT scanning, and to trim or end system services and apps
 > running as admin.
+
+### Releasing a new version
+
+Builds and releases run automatically on GitHub Actions:
+
+| Workflow | Trigger | Result |
+|---|---|---|
+| [CI](.github/workflows/ci.yml) | Push / PR to `main` | Tests + installer build, uploaded as an *artifact* (14 days) |
+| [Release](.github/workflows/release.yml) | Push a `v*` tag | Tests + build, then publishes the installer to [GitHub Releases](https://github.com/IrfanMaulana00/pc-manager/releases) |
+
+```powershell
+npm run bump -- 0.2.0              # sets the version in package.json, Cargo.toml, Cargo.lock, tauri.conf.json
+git commit -am "Release v0.2.0"
+git tag v0.2.0
+git push origin main v0.2.0        # triggers the Release workflow
+```
+
+The workflow rejects a tag that doesn't match the app version, so always run `npm run bump` first.
 
 ---
 
