@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="logo"><span class="logo-mark" data-icon="logo"></span><b>PC Manager</b></div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-page="overview" data-i18n-title="nav.overview"><span data-icon="activity"></span><span data-i18n="nav.overview"></span></button>
+      <button class="tab" data-page="processes" data-i18n-title="nav.processes"><span data-icon="cpu"></span><span data-i18n="nav.processes"></span></button>
+      <button class="tab" data-page="guard" data-i18n-title="nav.guard"><span data-icon="gauge"></span><span data-i18n="nav.guard"></span></button>
+      <button class="tab" data-page="diag" data-i18n-title="nav.diag"><span data-icon="pulse"></span><span data-i18n="nav.diag"></span><b class="tab-badge" id="diagBadge" hidden></b></button>
+      <button class="tab" data-page="cleanup" data-i18n-title="nav.cleanup"><span data-icon="cleanup"></span><span data-i18n="nav.cleanup"></span></button>
+      <button class="tab" data-page="startup" data-i18n-title="nav.startup"><span data-icon="rocket"></span><span data-i18n="nav.startup"></span></button>
+      <button class="tab" data-page="settings" data-i18n-title="nav.settings"><span data-icon="settings"></span><span data-i18n="nav.settings"></span></button>
+    </nav>
+
+    <div class="top-tools">
+      <button class="focus-chip" id="focusChip" hidden data-i18n-title="chip.focusOff"><span data-icon="target"></span><span data-i18n="chip.focus"></span></button>
+      <button class="guard-chip" id="guardChip" data-goto="guard"><i></i><span id="guardChipText"></span></button>
+      <div class="seg mini" id="langSeg" role="group" aria-label="Language">
+        <button data-lang="id">ID</button><button data-lang="en">EN</button>
+      </div>
+      <div class="seg mini icons" id="themeSeg" role="group" aria-label="Theme">
+        <button data-theme="light" data-i18n-title="theme.light"><span data-icon="sun"></span></button>
+        <button data-theme="dark" data-i18n-title="theme.dark"><span data-icon="moon"></span></button>
+        <button data-theme="system" data-i18n-title="theme.system"><span data-icon="monitor"></span></button>
+      </div>
+      <button class="icon-btn" id="btnTray" data-i18n-title="tray.hide"><span data-icon="tray"></span></button>
+    </div>
+  </header>
+
+  <div class="hang-bar" id="hangBar" hidden></div>
+
+  <main class="main" id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="page active fit" id="page-overview">
+      <div class="hello">
+        <div class="hello-l">
+          <h1 id="greet">-</h1>
+          <span class="sub" id="osLine"></span>
+        </div>
+        <div class="facts">
+          <span><span data-icon="clock"></span><span id="factUp">-</span></span>
+          <span><span data-icon="layers"></span><span id="factProcs">-</span></span>
+          <span id="factBatteryWrap"><span data-icon="battery"></span><span id="factBattery">-</span></span>
+        </div>
+      </div>
+
+      <div class="dash">
+        <!-- Health -->
+        <div class="tile a-health health">
+          <div class="health-top">
+            <div class="ring" id="healthRing"></div>
+            <div class="health-text">
+              <div class="eyebrow" data-i18n="health.title"></div>
+              <div class="health-label" id="healthLabel">-</div>
+              <div class="muted small" id="healthHint"></div>
+            </div>
+          </div>
+          <ul class="checks" id="checks"></ul>
+          <div class="qa">
+            <button class="qa-btn" id="qaBoost" data-i18n-title="qa.boost"><span data-icon="zap"></span><span data-i18n="qa.boost"></span></button>
+            <button class="qa-btn" id="qaFocus" data-i18n-title="qa.focusTip"><span data-icon="target"></span><span id="qaFocusText" data-i18n="qa.focus"></span></button>
+            <button class="qa-btn" id="qaClean" data-i18n-title="qa.clean"><span data-icon="cleanup"></span><span data-i18n="qa.clean"></span></button>
+            <button class="qa-btn" id="qaDns" data-i18n-title="qa.dns"><span data-icon="globe"></span><span data-i18n="qa.dns"></span></button>
+          </div>
+          <label class="power"><span data-icon="power"></span><span data-i18n="power.title"></span><select class="select" id="powerPlan"></select></label>
+        </div>
+
+        <!-- Performance chart -->
+        <div class="tile a-perf perf">
+          <div class="tile-head">
+            <div class="readouts">
+              <div class="readout"><span class="swatch s1"></span><div><div class="r-name">CPU</div><div class="r-val" id="rdCpu">-</div><div class="r-sub mono" id="rdCpuSub">-</div></div></div>
+              <div class="readout"><span class="swatch s3"></span><div><div class="r-name">RAM</div><div class="r-val" id="rdMem">-</div><div class="r-sub mono" id="rdMemSub">-</div></div></div>
+              <div class="readout"><span class="swatch s2"></span><div><div class="r-name">GPU</div><div class="r-val" id="rdGpu">-</div><div class="r-sub mono" id="rdGpuSub">-</div></div></div>
+            </div>
+            <div class="perf-title"><h3 data-i18n="perf.title"></h3><span class="muted small" id="perfRange"></span></div>
+          </div>
+          <div class="chart" id="perfChart"></div>
+        </div>
+
+        <!-- Top consumers -->
+        <div class="tile a-top">
+          <div class="tile-head">
+            <h3 data-i18n="top.title"></h3>
+            <div class="seg mini" id="topSeg"><button class="active" data-mode="ram">RAM</button><button data-mode="cpu">CPU</button></div>
+          </div>
+          <div class="top-list" id="topList"></div>
+          <button class="tile-link" data-goto="processes"><span id="procLink"></span><span data-icon="arrow-right"></span></button>
+        </div>
+
+        <!-- Storage -->
+        <div class="tile a-storage">
+          <div class="tile-head"><h3 data-i18n="storage.title"></h3><button class="head-link" data-goto="cleanup" data-i18n-title="storage.link"><span data-icon="arrow-right"></span></button></div>
+          <div class="tile-body" id="diskList"></div>
+        </div>
+
+        <!-- Guard -->
+        <div class="tile a-guard">
+          <div class="tile-head"><h3 data-i18n="nav.guard"></h3><span class="head-r"><span class="status-pill" id="guardStatus"></span><button class="head-link" data-goto="guard" data-i18n-title="guardt.link"><span data-icon="arrow-right"></span></button></span></div>
+          <div class="tile-body" id="guardSummary"></div>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="tile a-heat">
+          <div class="tile-head">
+            <h3 data-i18n="heat.title"></h3>
+            <div class="heat-legend"><span data-i18n="heat.low"></span><i id="heatScale"></i><span data-i18n="heat.high"></span></div>
+          </div>
+          <div class="heat" id="heatmap"></div>
+        </div>
+
+        <!-- IO -->
+        <div class="tile a-io">
+          <div class="tile-head"><h3 data-i18n="io.title"></h3></div>
+          <div class="io-block">
+            <div class="io-row">
+              <span class="io-name" data-i18n="io.net"></span>
+              <span class="io-val"><i class="swatch s1"></i><span data-i18n="io.down"></span> <b class="mono" id="netRx">-</b></span>
+              <span class="io-val"><i class="swatch s2"></i><span data-i18n="io.up"></span> <b class="mono" id="netTx">-</b></span>
+            </div>
+            <div class="spark" id="sparkNet"></div>
+          </div>
+          <div class="io-block">
+            <div class="io-row">
+              <span class="io-name" data-i18n="io.disk"></span>
+              <span class="io-val"><i class="swatch s1"></i><span data-i18n="io.read"></span> <b class="mono" id="diskR">-</b></span>
+              <span class="io-val"><i class="swatch s2"></i><span data-i18n="io.write"></span> <b class="mono" id="diskW">-</b></span>
+            </div>
+            <div class="spark" id="sparkDisk"></div>
+          </div>
+        </div>
+
+        <!-- Hardware -->
+        <div class="tile a-hw">
+          <div class="tile-head"><h3 data-i18n="hw.title"></h3></div>
+          <dl class="kv" id="hwList"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROCESSES ================= -->
+    <section class="page" id="page-processes">
+      <header class="page-head">
+        <div><h1 data-i18n="proc.title"></h1><p class="sub" data-i18n="proc.sub"></p></div>
+        <div class="search"><span data-icon="search"></span><input id="procSearch" data-i18n-ph="proc.search" /></div>
+      </header>
+      <div class="tile flush">
+        <table class="table" id="procTable">
+          <thead>
+            <tr>
+              <th data-sort="name" data-i18n="th.app"></th>
+              <th data-sort="count" class="num" data-i18n="th.count"></th>
+              <th data-sort="cpu" class="num" data-i18n="th.cpu"></th>
+              <th data-sort="memory" class="num sorted" data-i18n="th.mem"></th>
+              <th data-sort="disk" class="num" data-i18n="th.disk"></th>
+              <th class="act" data-i18n="th.act"></th>
+            </tr>
+          </thead>
+          <tbody id="procBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" data-i18n-html="proc.hint"></p>
+    </section>
+
+    <!-- ================= GUARD ================= -->
+    <section class="page" id="page-guard">
+      <header class="page-head">
+        <div><h1 data-i18n="guard.title"></h1><p class="sub" data-i18n="guard.sub"></p></div>
+        <label class="switch big"><input type="checkbox" id="guardEnabled" /><span></span><b data-i18n="guard.enabled"></b></label>
+      </header>
+
+      <div class="tile">
+        <div class="tile-head">
+          <h3 data-i18n="guard.rules"></h3>
+          <button class="btn btn-primary" id="addRule"><span data-icon="plus"></span><span data-i18n="guard.add"></span></button>
+        </div>
+        <div id="rulesList"></div>
+        <datalist id="appNames"></datalist>
+        <p class="hint" data-i18n-html="guard.hint"></p>
+      </div>
+
+      <div class="tile">
+        <div class="tile-head"><h3 data-i18n="auto.title"></h3></div>
+        <div class="form-row">
+          <label class="switch"><input type="checkbox" id="autoOpt" /><span></span><span data-i18n="auto.label"></span></label>
+          <input type="range" min="60" max="95" step="1" id="autoThr" />
+          <b class="mono" id="autoThrVal">85%</b>
+        </div>
+        <div class="form-row">
+          <label class="switch"><input type="checkbox" id="protectFg" /><span></span><span data-i18n="auto.protect"></span></label>
+        </div>
+      </div>
+
+      <div class="tile">
+        <div class="tile-head"><h3 data-i18n="log.title"></h3><button class="btn" id="clearLog" data-i18n="log.clear"></button></div>
+        <div class="log" id="guardLog"></div>
+      </div>
+    </section>
+
+    <!-- ================= DIAGNOSTICS ================= -->
+    <section class="page" id="page-diag">
+      <header class="page-head">
+        <div><h1 data-i18n="diag.title"></h1><p class="sub" data-i18n="diag.sub"></p></div>
+      </header>
+      <div class="diag-grid">
+       <div class="diag-col">
+        <div class="tile">
+          <div class="tile-head"><h3 data-i18n="mp.title"></h3><span class="state-pill" id="mpState"></span></div>
+          <p class="mp-lead" id="mpLead"></p>
+          <div class="mp-metrics" id="mpMetrics"></div>
+          <div class="mp-spark-head"><span data-i18n="mp.pagingTrend"></span><b class="mono" id="mpPagingNow">-</b></div>
+          <div class="spark" id="sparkPg"></div>
+          <p class="hint" data-i18n-html="mp.hint"></p>
+        </div>
+        <div class="tile">
+          <div class="tile-head"><h3 data-i18n="cp.title"></h3><span class="state-pill" id="cpState"></span></div>
+          <p class="mp-lead" id="cpLead"></p>
+          <div class="mp-metrics" id="cpMetrics"></div>
+          <ul class="tips" id="cpTips"></ul>
+        </div>
+        <div class="tile">
+          <div class="tile-head">
+            <h3 data-i18n="bt.title"></h3>
+            <div class="head-r"><span class="state-pill" id="btState"></span><button class="head-link" id="btRefresh" data-i18n-title="bt.refresh"><span data-icon="refresh"></span></button></div>
+          </div>
+          <div id="btBody"></div>
+        </div>
+       </div>
+       <div class="diag-col">
+        <div class="tile">
+          <div class="tile-head">
+            <h3 data-i18n="ev.title"></h3>
+            <div class="head-r">
+              <div class="seg mini" id="evSeg">
+                <button class="active" data-k="all" data-i18n="ev.all"></button><button data-k="cpu">CPU</button><button data-k="disk">Disk</button><button data-k="mem" data-i18n="ev.mem"></button><button data-k="throttle" data-i18n="ev.k.throttle"></button><button data-k="hang" data-i18n="ev.k.hang"></button>
+              </div>
+              <button class="btn btn-sm" id="clearEvents" data-i18n="ev.clear"></button>
+            </div>
+          </div>
+          <div class="ev-sum" id="evSum"></div>
+          <div class="ev-list" id="evList"></div>
+          <p class="hint" data-i18n-html="ev.hint"></p>
+        </div>
+        <div class="tile">
+          <div class="tile-head"><h3 data-i18n="lk.title"></h3><span class="muted small" id="lkInfo"></span></div>
+          <div id="lkList"></div>
+          <p class="hint" data-i18n-html="lk.hint"></p>
+        </div>
+       </div>
+      </div>
+    </section>
+
+    <!-- ================= CLEANUP ================= -->
+    <section class="page" id="page-cleanup">
+      <header class="page-head">
+        <div><h1 data-i18n="clean.title"></h1><p class="sub" data-i18n="clean.sub"></p></div>
+        <div class="head-actions">
+          <div class="seg" id="cleanMode"><button class="active" data-mode="quick" data-i18n="clean.modeQuick"></button><button data-mode="space" data-i18n="clean.modeSpace"></button></div>
+          <button class="btn quick-only" id="btnScan"><span data-icon="refresh"></span><span data-i18n="clean.rescan"></span></button>
+          <button class="btn btn-primary quick-only" id="btnClean"><span data-icon="trash"></span><span id="btnCleanText" data-i18n="clean.run"></span></button>
+        </div>
+      </header>
+      <div class="grid-2" id="cleanQuick">
+        <div class="tile">
+          <div class="tile-head"><h3 data-i18n="clean.results"></h3><b class="mono" id="cleanTotal">-</b></div>
+          <div id="cleanList"></div>
+        </div>
+        <div class="tile">
+          <div class="tile-head"><h3 data-i18n="clean.drives"></h3></div>
+          <div id="diskListFull"></div>
+        </div>
+      </div>
+
+      <div class="space" id="cleanSpace" hidden>
+        <div class="tile space-bar">
+          <span data-icon="hdd"></span>
+          <select class="select" id="spaceRoot"></select>
+          <button class="btn btn-primary" id="spaceScan"><span data-icon="search"></span><span id="spaceScanText" data-i18n="sp.scan"></span></button>
+          <span class="muted small" id="spaceStatus"></span>
+          <button class="btn btn-sm sp-admin" id="spaceAdmin" hidden data-i18n-title="sp.adminTip"><span data-icon="zap"></span><span data-i18n="sp.admin"></span></button>
+        </div>
+        <div class="space-grid">
+          <div class="tile flush space-main">
+            <div class="crumbs" id="spaceCrumbs"></div>
+            <div class="space-list" id="spaceList"></div>
+          </div>
+          <div class="space-side">
+            <div class="tile"><div class="tile-head"><h3 data-i18n="sp.insights"></h3></div><div id="spaceInsights"></div></div>
+            <div class="tile"><div class="tile-head"><h3 data-i18n="sp.big"></h3></div><div id="spaceBig"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STARTUP ================= -->
+    <section class="page" id="page-startup">
+      <header class="page-head">
+        <div><h1 data-i18n="su.title"></h1><p class="sub" data-i18n="su.sub"></p></div>
+        <button class="btn" id="btnStartupRefresh"><span data-icon="refresh"></span><span data-i18n="su.reload"></span></button>
+      </header>
+      <div class="tile flush">
+        <table class="table">
+          <thead><tr><th data-i18n="su.name"></th><th data-i18n="su.location"></th><th data-i18n="su.command"></th><th class="act" data-i18n="su.enabled"></th></tr></thead>
+          <tbody id="startupBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" data-i18n="su.hint"></p>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="page" id="page-settings">
+      <header class="page-head"><div><h1 data-i18n="set.title"></h1><p class="sub" id="aboutLine"></p></div></header>
+      <div class="grid-2">
+        <div class="tile">
+          <div class="tile-head"><h3 data-i18n="set.appearance"></h3></div>
+          <div class="form-row spread">
+            <span data-i18n="set.language"></span>
+            <div class="seg" id="langSeg2"><button data-lang="id">Bahasa Indonesia</button><button data-lang="en">English</button></div>
+          </div>
+          <div class="form-row spread">
+            <span data-i18n="set.theme"></span>
+            <div class="seg" id="themeSeg2">
+              <button data-theme="light"><span data-icon="sun"></span><span data-i18n="theme.light"></span></button>
+              <button data-theme="dark"><span data-icon="moon"></span><span data-i18n="theme.dark"></span></button>
+              <button data-theme="system"><span data-icon="monitor"></span><span data-i18n="theme.system"></span></button>
+            </div>
+          </div>
+          <div class="tile-head sep"><h3 data-i18n="set.behavior"></h3></div>
+          <div class="form-row"><label class="switch"><input type="checkbox" id="setTray" /><span></span><span data-i18n="set.tray"></span></label></div>
+          <div class="form-row"><label class="switch"><input type="checkbox" id="setAutostart" /><span></span><span data-i18n="set.autostart"></span></label></div>
+          <div class="form-row"><label class="switch"><input type="checkbox" id="setNotify" /><span></span><span data-i18n="set.notify"></span></label></div>
+          <div class="form-row spread">
+            <span data-i18n="set.refresh"></span>
+            <select class="select" id="setRefresh">
+              <option value="1000" data-i18n="set.r1"></option>
+              <option value="2000" data-i18n="set.r2"></option>
+              <option value="3000" data-i18n="set.r3"></option>
+              <option value="5000" data-i18n="set.r5"></option>
+            </select>
+          </div>
+        </div>
+        <div class="tile">
+          <div class="tile-head"><h3 data-i18n="set.system"></h3></div>
+          <dl class="kv" id="sysList"></dl>
+          <button class="btn btn-warn" id="btnAdmin"><span data-icon="alert"></span><span data-i18n="set.runAdmin"></span></button>
+          <p class="hint" data-i18n="set.adminHint"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+  <script src="icons.js"></script>
+  <script src="i18n.js"></script>
+  <script src="procinfo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

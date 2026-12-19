@@ -1,0 +1,14 @@
+{
+  "name": "pc-manager",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PC Manager ringan untuk monitoring performa dan membatasi RAM aplikasi (Tauri + Rust)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
